@@ -8,13 +8,15 @@ const {
   exerciseUnicodeRename,
   exerciseDiagnosticEdits,
 } = require("./helpers/exercise-server");
-const runtime = process.env.DART_PATH || findOnPath("dart");
-if (process.env.REQUIRE_DART_LSP && !runtime)
-  throw new Error("CI requires the real Dart SDK analysis server.");
-const liveSuite = runtime ? describe : xdescribe;
-liveSuite("ide-dart real SDK language server", () => {
-  let fixture, client, edge;
+describe("ide-dart real SDK language server", () => {
+  let runtime, fixture, client, edge;
+  beforeAll(async () => {
+    runtime = process.env.DART_PATH || (await findOnPath("dart"));
+    if (process.env.REQUIRE_DART_LSP && !runtime)
+      throw new Error("CI requires the real Dart SDK analysis server.");
+  });
   beforeEach(async () => {
+    if (!runtime) pending("The Dart SDK is not available.");
     jasmine.useRealClock();
     fixture = createProject();
     lumine.config.set("ide-dart.serverPath", runtime);
@@ -33,6 +35,7 @@ liveSuite("ide-dart real SDK language server", () => {
     if (process.env.DART_VERSION) expect(result.serverInfo.version).toBe(process.env.DART_VERSION);
   }, 120000);
   afterEach(async () => {
+    if (!fixture) return;
     await client?.stop();
     edge?.dispose();
     lumine.config.unset("ide-dart.serverPath");

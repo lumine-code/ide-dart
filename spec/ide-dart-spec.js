@@ -128,7 +128,7 @@ describe("ide-dart SDK discovery and installation", () => {
   });
   it("skips PATH directories and returns null when the SDK is unavailable", async () => {
     fs.mkdirSync(path.join(fixture.rootPath, process.platform === "win32" ? "dart.exe" : "dart"));
-    expect(findOnPath("dart", { PATH: fixture.rootPath })).toBeNull();
+    expect(await findOnPath("dart", { PATH: fixture.rootPath })).toBeNull();
     spyOn(server, "runtimeCandidates").and.returnValue([]);
     expect(
       await server.resolveServer(

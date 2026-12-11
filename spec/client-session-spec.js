@@ -1,7 +1,5 @@
 const { findOnPath } = require("./helpers/server-resolution"),
   { createProject, prepareProject, removeProject, position } = require("./helpers/project");
-const runtime = process.env.DART_PATH || findOnPath("dart"),
-  liveSuite = runtime ? describe : xdescribe;
 const until = async (check, label) => {
   const deadline = Date.now() + 60000;
   while (Date.now() < deadline) {
@@ -11,9 +9,13 @@ const until = async (check, label) => {
   }
   throw new Error(`${label} timed out`);
 };
-liveSuite("ide-dart actual editor integration", () => {
-  let fixture, editor, paths, service;
+describe("ide-dart actual editor integration", () => {
+  let runtime, fixture, editor, paths, service;
+  beforeAll(async () => {
+    runtime = process.env.DART_PATH || (await findOnPath("dart"));
+  });
   beforeEach(async () => {
+    if (!runtime) pending("The Dart SDK is not available.");
     jasmine.useRealClock();
     fixture = createProject();
     paths = lumine.project.getPaths();
@@ -27,6 +29,7 @@ liveSuite("ide-dart actual editor integration", () => {
     editor.setGrammar(lumine.grammars.grammarForScopeName("source.dart"));
   }, 120000);
   afterEach(async () => {
+    if (!fixture) return;
     editor?.destroy();
     for (const name of ["ide-dart", "ide", "language-dart"])
       await lumine.packages.deactivatePackage(name);
