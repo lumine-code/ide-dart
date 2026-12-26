@@ -34,7 +34,7 @@ The adapter's MIT license covers its JavaScript integration. A managed SDK retai
 
 ## Development
 
-Run `npm ci`, `npm run lint`, `npm run format:check`, `npm audit --audit-level=high` and `npm pack --dry-run`. Run `lumine --test spec` for the editor suite. Real tests use Dart SDK 3.13.5, an offline local pub dependency, both hierarchy APIs, diagnostics, quick fixes, Unicode rename in open and closed files, feature gates and unload/reload. Set `DART_PATH` to a portable SDK executable, `DART_VERSION` to its exact version, `REQUIRE_DART_LSP=1` to require real tests and `REQUIRE_DART_MANAGED_INSTALL=1` to exercise a fresh full-SDK install through the hub.
+Run `npm ci`, `npm run lint`, `npm run format:check`, `npm audit --audit-level=high` and `npm pack --dry-run`. Run `lumine --test test/integration` for the editor suite. Real tests use Dart SDK 3.13.5, an offline local pub dependency, both hierarchy APIs, diagnostics, quick fixes, Unicode rename in open and closed files, feature gates and unload/reload. Set `DART_PATH` to a portable SDK executable, `DART_VERSION` to its exact version, `REQUIRE_DART_LSP=1` to require real tests and `REQUIRE_DART_MANAGED_INSTALL=1` to exercise a fresh full-SDK install through the hub.
 
 ## Contributing
 

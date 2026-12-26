@@ -35,7 +35,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      LUMINE_JASMINE_REPORTER: list
       LUMINE_TEST_PACKAGES: ide language-dart
       DART_VERSION: 3.14.0
       REQUIRE_DART_LSP: 1
@@ -95,7 +94,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/.test-home/packages"
           ln -s "$GITHUB_WORKSPACE/ide" "$GITHUB_WORKSPACE/.test-home/packages/ide"
           ln -s "$GITHUB_WORKSPACE/language-dart" "$GITHUB_WORKSPACE/.test-home/packages/language-dart"
-      - name: Run Jasmine specs against the real editor and SDK
+      - name: Run editor tests against the real editor and SDK
         working-directory: lumine
         timeout-minutes: 25
-        run: xvfb-run --auto-servernum npm start -- --test ../ide-dart/spec
+        run: xvfb-run --auto-servernum node script/test-renderer.js ../ide-dart/test/integration
