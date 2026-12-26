@@ -7,14 +7,6 @@ describe("Dart metadata request lifetime", () => {
   let server, controller;
   const version = "3.13.5";
   const response = (text) => ({ ok: true, text: async () => text });
-  function deferred() {
-    let resolve;
-    const promise = new Promise((done) => {
-      resolve = done;
-    });
-    return { promise, resolve };
-  }
-
   beforeEach(async () => {
     await lumine.packages.activatePackage("ide-dart");
     server = require("../../lib/server");
@@ -36,7 +28,7 @@ describe("Dart metadata request lifetime", () => {
   });
 
   it("rejects a cancelled lookup even when fetch completes later", async (t) => {
-    const held = deferred();
+    const held = Promise.withResolvers();
     t.mock.method(global, "fetch", () => held.promise);
     const pending = server.latestServerVersion({ signal: controller.signal });
     controller.abort(new Error("cancelled fetch"));
@@ -45,7 +37,7 @@ describe("Dart metadata request lifetime", () => {
   });
 
   it("rejects cancellation while the metadata body is pending", async (t) => {
-    const held = deferred();
+    const held = Promise.withResolvers();
     let reading = false;
     const fetchResult = {
       ok: true,
@@ -64,7 +56,7 @@ describe("Dart metadata request lifetime", () => {
 
   it("preserves the 30-second deadline across response-body parsing", async (t) => {
     const timeout = new AbortController(),
-      held = deferred();
+      held = Promise.withResolvers();
     const deadline = t.mock.method(AbortSignal, "timeout", () => timeout.signal);
     let reading = false;
     const fetchResult = {
@@ -99,7 +91,7 @@ describe("Dart metadata request lifetime", () => {
   });
 
   it("does not download or probe an SDK after checksum cancellation", async (t) => {
-    const held = deferred();
+    const held = Promise.withResolvers();
     let reading = false;
     const fetchResult = {
       ok: true,
@@ -140,7 +132,7 @@ describe("Dart metadata request lifetime", () => {
       const ide = (await lumine.packages.activatePackage("ide")).mainModule;
       await lumine.packages.activatePackage("ide-dart");
       const managed = ide.ensureManagedServers();
-      const held = deferred();
+      const held = Promise.withResolvers();
       let signal;
       t.mock.method(global, "fetch", (_url, options) => {
         signal = options.signal;
