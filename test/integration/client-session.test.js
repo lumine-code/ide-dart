@@ -7,15 +7,7 @@ const { findOnPath } = require("../../spec/helpers/server-resolution"),
     removeProject,
     position,
   } = require("../../spec/helpers/project");
-const until = async (check, label) => {
-  const deadline = Date.now() + 60000;
-  while (Date.now() < deadline) {
-    const value = await check();
-    if (value) return value;
-    await new Promise((resolve) => setTimeout(resolve, 25));
-  }
-  throw new Error(`${label} timed out`);
-};
+const until = (check, label) => globalThis.conditionPromise(check, label, 60000, 25);
 describe("ide-dart actual editor integration", () => {
   let runtime, fixture, editor, paths, service;
   before(async () => {

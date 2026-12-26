@@ -80,10 +80,7 @@ describe("Dart metadata request lifetime", () => {
     timeout.abort(new Error("metadata deadline"));
     held.resolve(JSON.stringify({ version }));
     await assert.rejects(pending, { message: "metadata deadline" });
-    assert.deepEqual(
-      deadline.mock.calls.map((call) => call.arguments),
-      [[30000]],
-    );
+    assert.deepEqual(globalThis.callArgs(deadline), [[30000]]);
   });
 
   it("keeps current HTTP and network failures visible", async (t) => {
