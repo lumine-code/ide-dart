@@ -36,6 +36,8 @@ The adapter's MIT license covers its JavaScript integration. A managed SDK retai
 
 Run `npm ci`, `npm run lint`, `npm run format:check`, `npm audit --audit-level=high` and `npm pack --dry-run`. Run `lumine --test test/integration` for the editor suite. Real tests use Dart SDK 3.13.5, an offline local pub dependency, both hierarchy APIs, diagnostics, quick fixes, Unicode rename in open and closed files, feature gates and unload/reload. Set `DART_PATH` to a portable SDK executable, `DART_VERSION` to its exact version, `REQUIRE_DART_LSP=1` to require real tests and `REQUIRE_DART_MANAGED_INSTALL=1` to exercise a fresh full-SDK install through the hub.
 
+The managed installation test downloads and installs the Dart SDK in a temporary directory. Set `LUMINE_TEST_MANAGED_INSTALL=1` when running `npm test` locally to include it. The integration workflow enables this test with `REQUIRE_DART_MANAGED_INSTALL`.
+
 ## Contributing
 
 Got ideas to make this package better, found a bug, or want to help add new features? Just drop your thoughts on GitHub. Any feedback is welcome!

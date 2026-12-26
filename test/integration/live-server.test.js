@@ -81,36 +81,41 @@ describe("ide-dart real SDK language server", () => {
       );
     },
   );
-  if (process.env.REQUIRE_DART_MANAGED_INSTALL)
-    it(
-      "installs a verified complete SDK through the hub and launches its analyzer",
-      { timeout: 600000 },
-      async (t) => {
-        if (!runtime) return t.skip("The Dart SDK is not available.");
+  it(
+    "installs a verified complete SDK through the hub and launches its analyzer",
+    {
+      timeout: 600000,
+      skip:
+        !process.env.REQUIRE_DART_MANAGED_INSTALL &&
+        process.env.LUMINE_TEST_MANAGED_INSTALL !== "1" &&
+        "Set LUMINE_TEST_MANAGED_INSTALL=1 to download and install the Dart SDK.",
+    },
+    async (t) => {
+      if (!runtime) return t.skip("The Dart SDK is not available.");
+      await client.stop();
+      await lumine.packages.activatePackage("ide");
+      const service = lumine.packages.getActivePackage("ide").mainModule.provideIde();
+      try {
+        await service.uninstallServer("ide-dart");
+        const installed = await service.installServer("ide-dart", {
+          version: process.env.DART_VERSION || "3.13.6",
+        });
+        assert.equal(installed.version, process.env.DART_VERSION || "3.13.6");
+        const managed = service.managedServer("ide-dart"),
+          sdkRoot = path.dirname(path.dirname(managed.binaryPath));
+        assert.equal(fs.existsSync(path.join(sdkRoot, "lib", "core", "core.dart")), true);
+        assert.equal(
+          fs.existsSync(path.join(sdkRoot, "bin", "snapshots", "analysis_server.dart.snapshot")),
+          true,
+        );
+        lumine.config.set("ide-dart.serverPath", "");
+        await client.start(managed);
+        assert.ok((await exerciseIntelligence(client, fixture)).length > 10);
+      } finally {
         await client.stop();
-        await lumine.packages.activatePackage("ide");
-        const service = lumine.packages.getActivePackage("ide").mainModule.provideIde();
-        try {
-          await service.uninstallServer("ide-dart");
-          const installed = await service.installServer("ide-dart", {
-            version: process.env.DART_VERSION || "3.13.6",
-          });
-          assert.equal(installed.version, process.env.DART_VERSION || "3.13.6");
-          const managed = service.managedServer("ide-dart"),
-            sdkRoot = path.dirname(path.dirname(managed.binaryPath));
-          assert.equal(fs.existsSync(path.join(sdkRoot, "lib", "core", "core.dart")), true);
-          assert.equal(
-            fs.existsSync(path.join(sdkRoot, "bin", "snapshots", "analysis_server.dart.snapshot")),
-            true,
-          );
-          lumine.config.set("ide-dart.serverPath", "");
-          await client.start(managed);
-          assert.ok((await exerciseIntelligence(client, fixture)).length > 10);
-        } finally {
-          await client.stop();
-          await service.uninstallServer("ide-dart");
-          await lumine.packages.deactivatePackage("ide");
-        }
-      },
-    );
+        await service.uninstallServer("ide-dart");
+        await lumine.packages.deactivatePackage("ide");
+      }
+    },
+  );
 });
